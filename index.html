@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BCFC Emerging Talent Consensus System - Objective Model</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#061120;
+      --nav:#030914;
+      --panel:#0b1b31;
+      --panel2:#10243f;
+      --card:#0e2340;
+      --text:#edf6ff;
+      --muted:#9cb2ca;
+      --line:#213b5d;
+      --blue:#3b82f6;
+      --cyan:#06b6d4;
+      --green:#22c55e;
+      --amber:#f59e0b;
+      --purple:#a855f7;
+      --red:#ef4444;
+      --slate:#64748b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:radial-gradient(circle at top left,#143d72 0,#061120 44%,#020712 100%);
+    }
+    .app{min-height:100vh;display:grid;grid-template-columns:292px 1fr}
+    aside{
+      background:rgba(3,9,20,.88);
+      border-right:1px solid var(--line);
+      padding:26px 20px;
+      position:sticky;top:0;height:100vh;
+    }
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:26px}
+    .crest{
+      width:48px;height:48px;border-radius:16px;
+      display:grid;place-items:center;
+      font-weight:950;
+      background:linear-gradient(135deg,#0284c7,#1d4ed8);
+      box-shadow:0 16px 38px rgba(29,78,216,.35)
+    }
+    h1{font-size:17px;line-height:1.15;margin:0}
+    .subtitle{font-size:12px;color:var(--muted);margin-top:4px}
+    nav button{
+      width:100%;border:0;background:transparent;color:var(--muted);
+      padding:12px 12px;border-radius:13px;text-align:left;cursor:pointer;
+      font-size:14px;margin-bottom:5px;display:flex;gap:10px;align-items:center;
+    }
+    nav button:hover, nav button.active{background:rgba(59,130,246,.14);color:var(--text)}
+    .side-note{
+      margin-top:26px;border:1px solid var(--line);background:rgba(14,35,64,.68);
+      border-radius:18px;padding:15px;color:var(--muted);font-size:12px;line-height:1.45
+    }
+    main{padding:28px;overflow:auto}
+    .topbar{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}
+    .eyebrow{font-size:12px;color:#7dd3fc;text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+    h2{font-size:31px;margin:5px 0 7px}
+    .lead{color:var(--muted);line-height:1.55;margin:0;max-width:950px}
+    .pill{
+      white-space:nowrap;border:1px solid var(--line);background:rgba(14,35,64,.7);
+      color:var(--muted);border-radius:999px;padding:9px 13px;font-size:12px
+    }
+    .view.hidden{display:none}
+    .grid{display:grid;gap:16px}
+    .cards{grid-template-columns:repeat(4,minmax(170px,1fr));margin-bottom:17px}
+    .split{grid-template-columns:1.15fr .85fr}
+    .two{grid-template-columns:1fr 1fr}
+    .bench-grid{grid-template-columns:380px 1fr}
+    .card{
+      background:rgba(14,35,64,.79);border:1px solid var(--line);
+      border-radius:23px;padding:18px;box-shadow:0 18px 42px rgba(0,0,0,.2)
+    }
+    .metric-title{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .metric-value{font-size:29px;font-weight:900}
+    .metric-sub{font-size:12px;color:var(--muted);margin-top:6px}
+    .section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    h3{margin:0;font-size:18px}
+    .small{font-size:12px;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:12px 10px;border-bottom:1px solid rgba(33,59,93,.68);text-align:left;vertical-align:middle}
+    th{color:#bfd3ea;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+    tbody tr{cursor:pointer}
+    tbody tr:hover{background:rgba(59,130,246,.08)}
+    tbody tr.selected{background:rgba(59,130,246,.16)}
+    .badge{
+      display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
+      padding:5px 9px;font-size:11px;font-weight:850;white-space:nowrap
+    }
+    .buy{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+    .hold{background:rgba(59,130,246,.16);color:#93c5fd;border:1px solid rgba(59,130,246,.38)}
+    .loan{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.42)}
+    .donot{background:rgba(168,85,247,.17);color:#d8b4fe;border:1px solid rgba(168,85,247,.4)}
+    .sell{background:rgba(239,68,68,.17);color:#fca5a5;border:1px solid rgba(239,68,68,.42)}
+    .input, select, input[type=number]{
+      width:100%;background:#07172b;color:var(--text);border:1px solid var(--line);
+      border-radius:13px;padding:10px 12px;outline:none;
+    }
+    .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:13px}
+    .detail-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:14px}
+    .player-name{font-size:25px;font-weight:950}
+    .facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .fact{font-size:12px;color:var(--muted);background:rgba(7,23,43,.9);border:1px solid var(--line);border-radius:999px;padding:6px 9px}
+    .recommendation{
+      padding:16px;border-radius:18px;background:rgba(7,23,43,.72);
+      border:1px solid var(--line);line-height:1.55;color:#dbeafe;font-size:14px
+    }
+    .quote{
+      border-left:3px solid var(--cyan);border-radius:0 16px 16px 0;
+      background:rgba(6,182,212,.08);padding:13px 15px;color:#d6f3fb;line-height:1.55
+    }
+    .chart-wrap{height:310px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .score-row{
+      display:grid;grid-template-columns:180px 1fr 54px;gap:12px;align-items:center;margin:12px 0;
+    }
+    .score-row input[type=range]{width:100%}
+    .btn{
+      border:1px solid rgba(59,130,246,.38);background:rgba(59,130,246,.15);
+      color:#dbeafe;border-radius:13px;padding:10px 12px;font-weight:800;cursor:pointer;font-size:12px
+    }
+    .btn:hover{background:rgba(59,130,246,.25)}
+    .btns{display:flex;gap:10px;flex-wrap:wrap}
+    .logic-grid{grid-template-columns:repeat(5,1fr)}
+    .logic-card{padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(7,23,43,.62)}
+    .logic-card b{display:block;margin-bottom:6px}
+    .positive{color:#86efac}.warning{color:#fcd34d}.negative{color:#fca5a5}
+    .bar{
+      height:9px;background:#07172b;border:1px solid var(--line);border-radius:999px;overflow:hidden
+    }
+    .bar span{display:block;height:100%;background:linear-gradient(90deg,#06b6d4,#3b82f6)}
+    @media(max-width:1120px){
+      .app{grid-template-columns:1fr}
+      aside{height:auto;position:relative}
+      nav{display:flex;overflow:auto;gap:7px}
+      nav button{white-space:nowrap}
+      .cards,.split,.two,.bench-grid,.logic-grid,.form-grid{grid-template-columns:1fr}
+      .controls{grid-template-columns:1fr}
+      .topbar{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="crest">BCFC</div>
+      <div>
+        <h1>Emerging Talent<br/>Consensus System</h1>
+        <div class="subtitle">Objective pathway model</div>
+      </div>
+    </div>
+    <nav>
+      <button class="active" data-view="dashboard">◼ Dashboard</button>
+      <button data-view="players">◎ Player Ratings</button>
+      <button data-view="detail">◈ Player Detail</button>
+      <button data-view="loan">▣ Objective Loan Score</button>
+      <button data-view="scenario">↗ Scenario Planner</button>
+      <button data-view="benchmarks">▤ Benchmarks</button>
+      <button data-view="method">ⓘ Methodology</button>
+    </nav>
+    <div class="side-note">
+      <b>Version change</b><br/>
+      Subjective factors such as playing style fit, readiness, and objective clarity are removed from the main loan score. The model now uses observable proxies.
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Birmingham City FC · Emerging Talent</div>
+        <h2 id="pageTitle">Dashboard</h2>
+        <p class="lead" id="pageLead">An objective Buy / Hold / Sell-style pathway model using Champions League minutes benchmarks and measurable loan-quality proxies.</p>
+      </div>
+      <div class="pill">Single-file HTML · Objective v2</div>
+    </div>
+
+    <section id="dashboard" class="view">
+      <div class="grid cards" id="summaryCards"></div>
+      <div class="grid split">
+        <div class="card">
+          <div class="section-title"><h3>Consensus Ratings</h3><span class="small">Click row for detail</span></div>
+          <div id="dashTable"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Recommendation Mix</h3></div>
+          <div class="chart-wrap"><canvas id="mixChart"></canvas></div>
+          <div class="recommendation" id="portfolioInsight"></div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="grid logic-grid">
+        <div class="logic-card"><b>1. Minutes Index</b><span class="small">Actual minutes vs CL benchmark by position and age.</span></div>
+        <div class="logic-card"><b>2. Internal Minutes</b><span class="small">Can BCFC solve the gap internally in the next 6 months?</span></div>
+        <div class="logic-card"><b>3. Projected Loan Minutes</b><span class="small">Objective forecast converted into a 1–5 score.</span></div>
+        <div class="logic-card"><b>4. Squad Opportunity</b><span class="small">Depth chart and vacancy-based proxy for role availability.</span></div>
+        <div class="logic-card"><b>5. Loan Reliability</b><span class="small">Historical loan-player usage by the destination club.</span></div>
+      </div>
+    </section>
+
+    <section id="players" class="view hidden">
+      <div class="card">
+        <div class="section-title"><h3>Player Ratings</h3><span class="small">Objective factors only</span></div>
+        <div class="controls">
+          <input id="searchBox" class="input" placeholder="Search player or position..." />
+          <select id="positionFilter"></select>
+          <select id="ratingFilter"></select>
+        </div>
+        <div id="playerTable"></div>
+      </div>
+    </section>
+
+    <section id="detail" class="view hidden">
+      <div class="grid split">
+        <div class="card">
+          <div class="detail-head">
+            <div>
+              <div class="player-name" id="detailName"></div>
+              <div class="facts" id="detailFacts"></div>
+            </div>
+            <span id="detailBadge"></span>
+          </div>
+          <div class="recommendation" id="detailExplanation"></div>
+          <div style="height:16px"></div>
+          <div class="grid two">
+            <div><div class="metric-title">Current age-relevant index</div><div class="metric-value" id="detailRelevant"></div></div>
+            <div><div class="metric-title">Objective loan score</div><div class="metric-value" id="detailLoan"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Objective Loan Score Breakdown</h3></div>
+          <div id="loanBreakdown"></div>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="grid two">
+        <div class="card">
+          <div class="section-title"><h3>Minutes vs CL Benchmark</h3></div>
+          <div class="chart-wrap"><canvas id="minutesChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Minutes Index by Age Band</h3></div>
+          <div class="chart-wrap"><canvas id="indexChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="loan" class="view hidden">
+      <div class="grid split">
+        <div class="card">
+          <div class="section-title"><h3>Objective Loan Score Module</h3><span class="small">No subjective style/readiness scores</span></div>
+          <label class="small">Selected player</label>
+          <select id="loanPlayerSelect"></select>
+          <div style="height:12px"></div>
+          <div class="form-grid">
+            <div><label class="small">Proposed loan league</label><select id="loanLeagueSelect"></select></div>
+            <div><label class="small">Projected loan minutes</label><input id="projectedMinutesInput" type="number" min="0" step="50"/></div>
+            <div><label class="small">Same-position senior players at loan club</label><input id="depthInput" type="number" min="0" step="1"/></div>
+            <div><label class="small">Positional vacancy?</label><select id="vacancyInput"><option value="true">Yes</option><option value="false">No</option></select></div>
+            <div><label class="small">Historical avg minutes for loan players at club</label><input id="loanReliabilityInput" type="number" min="0" step="50"/></div>
+            <div><label class="small">Recent pathway outcomes</label><select id="pathwayInput"></select></div>
+          </div>
+          <div style="height:16px"></div>
+          <button class="btn" id="applyLoanChanges">Apply changes</button>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Updated Decision</h3></div>
+          <div class="metric-title">Objective Loan Quality Score</div>
+          <div class="metric-value" id="liveLoanScore"></div>
+          <div style="height:10px"></div>
+          <div id="liveLoanBadge"></div>
+          <div style="height:14px"></div>
+          <div class="recommendation" id="liveLoanExplanation"></div>
+          <div style="height:16px"></div>
+          <div id="liveHardFilters"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scenario" class="view hidden">
+      <div class="grid split">
+        <div class="card">
+          <div class="section-title"><h3>Scenario Planner</h3></div>
+          <label class="small">Selected player</label>
+          <select id="scenarioPlayerSelect"></select>
+          <div style="height:14px"></div>
+          <div class="btns">
+            <button class="btn" data-scenario="internal800">+800 internal minutes</button>
+            <button class="btn" data-scenario="leagueOne1500">League One · 1,500 mins</button>
+            <button class="btn" data-scenario="champ400">Championship · 400 mins</button>
+            <button class="btn" data-scenario="champ1800">Championship · 1,800 mins</button>
+            <button class="btn" data-scenario="lowQuality2000">Lower league · 2,000 mins</button>
+            <button class="btn" data-scenario="reset">Reset</button>
+          </div>
+          <div style="height:18px"></div>
+          <div class="grid two">
+            <div><div class="metric-title">Current recommendation</div><div id="scenarioCurrentBadge"></div></div>
+            <div><div class="metric-title">Scenario recommendation</div><div id="scenarioNewBadge"></div></div>
+          </div>
+          <div style="height:14px"></div>
+          <div class="recommendation" id="scenarioText"></div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Scenario Impact</h3></div>
+          <div class="chart-wrap"><canvas id="scenarioChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="view hidden">
+      <div class="grid bench-grid">
+        <div class="card">
+          <div class="section-title"><h3>Benchmark Explorer</h3></div>
+          <label class="small">Position</label>
+          <select id="benchPosition"></select>
+          <div style="height:16px"></div>
+          <div id="benchTable"></div>
+          <div class="quote" style="margin-top:16px">Benchmarks are age-band minutes for Champions League-level pathways, not cumulative totals.</div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Position Benchmark Curve</h3></div>
+          <div class="chart-wrap"><canvas id="benchChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="view hidden">
+      <div class="grid two">
+        <div class="card">
+          <div class="section-title"><h3>Objective Model Methodology</h3></div>
+          <p class="lead">This version removes subjective scoring from the core model. The loan score is based on observable proxies: projected minutes, league quality, squad opportunity, historical loan reliability, and pathway value.</p>
+          <div style="height:14px"></div>
+          <table>
+            <thead><tr><th>Factor</th><th>Weight</th><th>Objective proxy</th></tr></thead>
+            <tbody>
+              <tr><td>Projected minutes</td><td>35%</td><td>Season or loan-spell minutes forecast</td></tr>
+              <tr><td>League quality</td><td>25%</td><td>Tier score based on destination league</td></tr>
+              <tr><td>Squad opportunity</td><td>20%</td><td>Same-position depth and vacancy</td></tr>
+              <tr><td>Club loan reliability</td><td>10%</td><td>Historical avg minutes given to loan players</td></tr>
+              <tr><td>Pathway value</td><td>10%</td><td>Recent step-up / transfer-value evidence</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="section-title"><h3>Hard Filters</h3></div>
+          <div class="quote">
+            A Targeted Loan requires more than a total score. The loan must also clear minimum objective filters:
+            <br/><br/>
+            <b>1.</b> Current Age-Relevant Index below 0.80<br/>
+            <b>2.</b> Internal minutes below 600<br/>
+            <b>3.</b> Objective Loan Score at least 70<br/>
+            <b>4.</b> Projected minutes score at least 3<br/>
+            <b>5.</b> Squad opportunity score at least 3
+          </div>
+          <div style="height:16px"></div>
+          <p class="lead">This prevents high-status but low-minute loans from being recommended just because the league is attractive.</p>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="card">
+        <div class="section-title"><h3>Scoring Rules</h3></div>
+        <div class="grid logic-grid">
+          <div class="logic-card"><b>Projected minutes</b><span class="small">2000+ = 5, 1500–1999 = 4, 1000–1499 = 3, 500–999 = 2, below 500 = 1.</span></div>
+          <div class="logic-card"><b>League quality</b><span class="small">Top 5/PL = 5, Championship/Eredivisie = 4.5, L1 = 3.5, L2 = 3, National League = 2.5.</span></div>
+          <div class="logic-card"><b>Squad opportunity</b><span class="small">Vacancy + low depth = high score. No vacancy + high depth = low score.</span></div>
+          <div class="logic-card"><b>Loan reliability</b><span class="small">1800+ historical loan minutes = 5, 1400+ = 4, 1000+ = 3, 500+ = 2, below = 1.</span></div>
+          <div class="logic-card"><b>Pathway value</b><span class="small">Measured by recent step-ups or transfer outcomes from that club/league.</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const ages = ["U15","U16","U17","U18","U19","U20","U21"];
+const benchmarkData = {
+  "Attacking Midfield": {U15:0.6,U16:87.2,U17:411.1,U18:805.8,U19:1272.1,U20:1518.5,U21:1614.3},
+  "Central Midfield": {U15:6.4,U16:69.3,U17:360.2,U18:841.9,U19:1311.2,U20:1540.9,U21:1660.7},
+  "Centre-Back": {U15:1.8,U16:32.4,U17:311.7,U18:702.4,U19:1273.0,U20:1586.4,U21:1715.4},
+  "Centre-Forward": {U15:13.1,U16:74.9,U17:310.0,U18:705.2,U19:1059.6,U20:1345.9,U21:1496.1},
+  "Defensive Midfield": {U15:4.6,U16:76.7,U17:242.1,U18:719.3,U19:1322.9,U20:1545.5,U21:1743.6},
+  "Goalkeeper": {U15:7.2,U16:45.0,U17:197.3,U18:515.8,U19:893.4,U20:1136.6,U21:1295.2},
+  "Left Midfield": {U15:4.6,U16:36.2,U17:327.8,U18:793.2,U19:1148.5,U20:1468.0,U21:1670.6},
+  "Left Winger": {U15:3.9,U16:63.8,U17:292.6,U18:760.5,U19:1219.9,U20:1341.6,U21:1414.1},
+  "Left-Back": {U15:0.0,U16:39.8,U17:291.3,U18:743.2,U19:1245.5,U20:1495.8,U21:1760.2},
+  "Right Midfield": {U15:0.9,U16:60.3,U17:337.0,U18:725.1,U19:1153.0,U20:1403.7,U21:1516.2},
+  "Right Winger": {U15:3.0,U16:83.5,U17:326.9,U18:764.0,U19:1268.2,U20:1425.3,U21:1535.3},
+  "Right-Back": {U15:1.3,U16:23.1,U17:287.5,U18:736.9,U19:1255.1,U20:1580.8,U21:1782.9},
+  "Second Striker": {U15:0.0,U16:75.3,U17:360.5,U18:950.8,U19:1506.9,U20:1424.3,U21:1701.3},
+  "Average": {U15:1.3,U16:60.5,U17:328.0,U18:794.2,U19:1295.8,U20:1458.5,U21:1633.9}
+};
+const ageWeights = {U15:.05,U16:.05,U17:.10,U18:.20,U19:.25,U20:.20,U21:.15};
+const leagueScores = {
+  "Premier League":5, "Europe Top 5 League":5, "Bundesliga":5, "La Liga":5, "Serie A":5, "Ligue 1":5,
+  "Championship":4.5, "Eredivisie":4.5, "Other strong European top division":4, "League One":3.5,
+  "League Two":3, "Strong second division abroad":3, "National League":2.5, "Lower domestic league":2,
+  "U21 / reserve league only":1.5, "Unknown / unclear":1
+};
+const pathwayScores = {
+  "Multiple recent step-ups / meaningful fees":5,
+  "Some successful step-up examples":4,
+  "Neutral pathway evidence":3,
+  "Few step-up examples":2,
+  "Poor or unclear value pathway":1
+};
+
+let players = [
+  {name:"Player A",position:"Centre-Forward",age:"U19",mins:{U15:20,U16:110,U17:420,U18:920,U19:1220,U20:0,U21:0},internal:700,blocked:false,league:"Championship",projected:1300,depth:2,vacancy:false,loanHist:1550,pathway:"Some successful step-up examples"},
+  {name:"Player B",position:"Centre-Forward",age:"U18",mins:{U15:5,U16:50,U17:210,U18:430,U19:0,U20:0,U21:0},internal:280,blocked:false,league:"League One",projected:1800,depth:1,vacancy:true,loanHist:1650,pathway:"Some successful step-up examples"},
+  {name:"Player C",position:"Left Winger",age:"U19",mins:{U15:0,U16:30,U17:250,U18:640,U19:820,U20:0,U21:0},internal:900,blocked:false,league:"League Two",projected:900,depth:3,vacancy:false,loanHist:900,pathway:"Neutral pathway evidence"},
+  {name:"Player D",position:"Central Midfield",age:"U20",mins:{U15:12,U16:95,U17:430,U18:920,U19:1480,U20:1650,U21:0},internal:500,blocked:false,league:"Eredivisie",projected:1700,depth:2,vacancy:true,loanHist:1500,pathway:"Multiple recent step-ups / meaningful fees"},
+  {name:"Player E",position:"Defensive Midfield",age:"U19",mins:{U15:0,U16:35,U17:160,U18:430,U19:760,U20:0,U21:0},internal:220,blocked:false,league:"National League",projected:1600,depth:2,vacancy:false,loanHist:850,pathway:"Few step-up examples"},
+  {name:"Player F",position:"Centre-Back",age:"U20",mins:{U15:0,U16:10,U17:120,U18:300,U19:520,U20:650,U21:0},internal:120,blocked:true,league:"Lower domestic league",projected:700,depth:4,vacancy:false,loanHist:400,pathway:"Poor or unclear value pathway"},
+  {name:"Player G",position:"Right-Back",age:"U18",mins:{U15:5,U16:60,U17:360,U18:820,U19:0,U20:0,U21:0},internal:850,blocked:false,league:"League One",projected:950,depth:3,vacancy:false,loanHist:1100,pathway:"Neutral pathway evidence"},
+  {name:"Player H",position:"Goalkeeper",age:"U21",mins:{U15:10,U16:75,U17:260,U18:610,U19:980,U20:1200,U21:1500},internal:300,blocked:false,league:"Championship",projected:1200,depth:2,vacancy:false,loanHist:1400,pathway:"Some successful step-up examples"},
+  {name:"Player I",position:"Attacking Midfield",age:"U18",mins:{U15:0,U16:100,U17:420,U18:780,U19:0,U20:0,U21:0},internal:650,blocked:false,league:"U21 / reserve league only",projected:600,depth:4,vacancy:false,loanHist:500,pathway:"Poor or unclear value pathway"},
+  {name:"Player J",position:"Left-Back",age:"U19",mins:{U15:0,U16:20,U17:190,U18:520,U19:880,U20:0,U21:0},internal:260,blocked:false,league:"League One",projected:1700,depth:1,vacancy:true,loanHist:1750,pathway:"Some successful step-up examples"}
+];
+
+let selectedPlayerName = players[0].name;
+let charts = {};
+function fmt(n,d=2){return Number(n).toFixed(d)}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
+function getBenchmark(pos){return benchmarkData[pos]||benchmarkData.Average}
+function ageIndex(actual,bench){if(bench===0)return actual>0?1.5:1;return clamp(actual/bench,0,1.5)}
+function relevantAges(age){
+  if(age==="U17")return["U15","U16","U17"];
+  if(age==="U18")return["U16","U17","U18"];
+  if(age==="U19")return["U17","U18","U19"];
+  if(age==="U20")return["U18","U19","U20"];
+  return["U18","U19","U20","U21"];
+}
+function fullIndex(p){const b=getBenchmark(p.position);return ages.reduce((s,a)=>s+ageIndex(p.mins[a]||0,b[a])*ageWeights[a],0)}
+function relevantIndex(p){const b=getBenchmark(p.position), rel=relevantAges(p.age), w=1/rel.length;return rel.reduce((s,a)=>s+ageIndex(p.mins[a]||0,b[a])*w,0)}
+function projectedMinutesScore(m){if(m>=2000)return 5;if(m>=1500)return 4;if(m>=1000)return 3;if(m>=500)return 2;return 1}
+function squadOpportunityScore(depth,vacancy){
+  if(vacancy && depth<=1)return 5;
+  if(vacancy && depth<=2)return 4.5;
+  if(depth<=1)return 4;
+  if(depth===2)return 3.5;
+  if(depth===3)return 3;
+  if(depth===4)return 2;
+  return 1;
+}
+function loanReliabilityScore(m){if(m>=1800)return 5;if(m>=1400)return 4;if(m>=1000)return 3;if(m>=500)return 2;return 1}
+function objectiveLoanScore(p){
+  const projected=projectedMinutesScore(p.projected);
+  const league=leagueScores[p.league]||1;
+  const squad=squadOpportunityScore(p.depth,p.vacancy);
+  const reliability=loanReliabilityScore(p.loanHist);
+  const pathway=pathwayScores[p.pathway]||3;
+  return ((projected*.35)+(league*.25)+(squad*.20)+(reliability*.10)+(pathway*.10))/5*100;
+}
+function breakdown(p){
+  return {
+    "Projected minutes": projectedMinutesScore(p.projected),
+    "League quality": leagueScores[p.league]||1,
+    "Squad opportunity": squadOpportunityScore(p.depth,p.vacancy),
+    "Club loan reliability": loanReliabilityScore(p.loanHist),
+    "Pathway value": pathwayScores[p.pathway]||3
+  }
+}
+function statusFromIndex(idx){if(idx>=1.2)return"Ahead";if(idx>=.8)return"On track";if(idx>=.5)return"Behind";return"Significantly behind"}
+function hardFilters(p,idx=relevantIndex(p),lq=objectiveLoanScore(p)){
+  const b=breakdown(p);
+  return {
+    minutesGap: idx<.80,
+    internalLimited: p.internal<600,
+    qualityThreshold: lq>=70,
+    projectedMinutes: b["Projected minutes"]>=3,
+    squadOpportunity: b["Squad opportunity"]>=3
+  }
+}
+function getRecommendation(p,idx=relevantIndex(p),lq=objectiveLoanScore(p)){
+  const hf=hardFilters(p,idx,lq);
+  if(idx>1.10 && p.internal>=500)return"Buy / Accelerate";
+  if(idx>=.80 && idx<=1.10 && p.internal>=600)return"Hold / Monitor";
+  if(hf.minutesGap && hf.internalLimited && hf.qualityThreshold && hf.projectedMinutes && hf.squadOpportunity)return"Targeted Loan";
+  if(idx<.50 && p.blocked && (!hf.qualityThreshold || !hf.projectedMinutes || !hf.squadOpportunity))return"Re-route / Sell";
+  if(idx<.80)return"Hold, Do Not Loan";
+  return"Hold / Monitor";
+}
+function badgeClass(r){if(r.includes("Buy"))return"buy";if(r==="Hold / Monitor")return"hold";if(r==="Targeted Loan")return"loan";if(r.includes("Do Not"))return"donot";return"sell"}
+function badge(r){return`<span class="badge ${badgeClass(r)}">${r}</span>`}
+function reason(p,idx=relevantIndex(p),lq=objectiveLoanScore(p)){
+  const r=getRecommendation(p,idx,lq);
+  const gap=Math.max(0,Math.round((1-idx)*100));
+  if(r==="Buy / Accelerate")return"Ahead of benchmark; protect asset";
+  if(r==="Hold / Monitor")return"On track with internal minutes";
+  if(r==="Targeted Loan")return`${gap}% gap; loan passes hard filters`;
+  if(r==="Hold, Do Not Loan")return`${gap}% gap; loan fails objective threshold`;
+  return"Major gap; blocked pathway";
+}
+function explanation(p,idx=relevantIndex(p),lq=objectiveLoanScore(p)){
+  const r=getRecommendation(p,idx,lq), gap=Math.max(0,Math.round((1-idx)*100));
+  const b=breakdown(p);
+  if(r==="Buy / Accelerate")return`${p.name} is ahead of the Champions League-level minutes benchmark for a ${p.position}. The model recommends protecting the asset and accelerating internally rather than using a low-quality loan.`;
+  if(r==="Hold / Monitor")return`${p.name} is broadly on track against the position-specific benchmark, with enough internal minutes available to continue development at BCFC. The model recommends monitoring rather than forcing a loan.`;
+  if(r==="Targeted Loan")return`${p.name} is ${gap}% behind the age-relevant benchmark and internal minutes are limited. The proposed ${p.league} loan scores ${Math.round(lq)}/100 and passes the hard filters: projected minutes score ${b["Projected minutes"]}/5 and squad opportunity score ${fmt(b["Squad opportunity"],1)}/5. Recommendation: Targeted Loan.`;
+  if(r==="Hold, Do Not Loan")return`${p.name} is behind the benchmark, but the available loan does not clear the objective quality filters. The model recommends holding rather than using a weak loan simply to add minutes.`;
+  return`${p.name} is significantly behind the benchmark, the internal pathway is blocked, and the loan option does not provide a credible objective pathway. The model recommends re-routing or sell-on protected exit planning.`;
+}
+function enriched(){return players.map(p=>({...p,idx:relevantIndex(p),full:fullIndex(p),lq:objectiveLoanScore(p),rec:getRecommendation(p)}))}
+function selected(){return players.find(p=>p.name===selectedPlayerName)||players[0]}
+function destroyChart(id){if(charts[id]){charts[id].destroy();charts[id]=null}}
+function chart(id,type,data,options={}){
+  const el=document.getElementById(id); if(!el)return;
+  destroyChart(id);
+  charts[id]=new Chart(el,{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#cbd5e1"}}},scales:{x:{ticks:{color:"#9fb3ca"},grid:{color:"rgba(33,59,93,.45)"}},y:{ticks:{color:"#9fb3ca"},grid:{color:"rgba(33,59,93,.45)"}}},...options}});
+}
+function renderSummary(){
+  const e=enriched(), counts={}; e.forEach(p=>counts[p.rec]=(counts[p.rec]||0)+1);
+  const avgIdx=e.reduce((s,p)=>s+p.idx,0)/e.length, avgLq=e.reduce((s,p)=>s+p.lq,0)/e.length;
+  const items=[["Players assessed",e.length,"Mock portfolio"],["Avg Index",fmt(avgIdx,2),"Age-relevant"],["Avg Loan Score",Math.round(avgLq),"Objective /100"],["Targeted Loan",counts["Targeted Loan"]||0,"Passes hard filters"],["Buy / Accelerate",counts["Buy / Accelerate"]||0,"Protect asset"],["Hold / Monitor",counts["Hold / Monitor"]||0,"Internal plan"],["Hold, Do Not Loan",counts["Hold, Do Not Loan"]||0,"Avoid weak loan"],["Re-route / Sell",counts["Re-route / Sell"]||0,"Alt pathway"]];
+  document.getElementById("summaryCards").innerHTML=items.map(i=>`<div class="card"><div class="metric-title">${i[0]}</div><div class="metric-value">${i[1]}</div><div class="metric-sub">${i[2]}</div></div>`).join("");
+  const need=e.filter(p=>p.idx<.8).length, pass=e.filter(p=>p.idx<.8&&getRecommendation(p)==="Targeted Loan").length;
+  document.getElementById("portfolioInsight").innerHTML=`<b>Objective insight:</b> ${need} players show a minutes intervention need, but only ${pass} pass the loan-quality hard filters. This prevents low-value loans from being recommended simply because a player is short of minutes.`;
+}
+function tableHTML(list){
+  return `<table><thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Index</th><th>Status</th><th>Loan Score</th><th>Recommendation</th><th>Objective reason</th></tr></thead><tbody>${list.map(p=>`<tr class="${p.name===selectedPlayerName?'selected':''}" onclick="selectPlayer('${p.name}',true)"><td><b>${p.name}</b></td><td>${p.position}</td><td>${p.age}</td><td>${fmt(p.idx,2)}</td><td>${statusFromIndex(p.idx)}</td><td>${Math.round(p.lq)}</td><td>${badge(p.rec)}</td><td>${reason(p)}</td></tr>`).join("")}</tbody></table>`;
+}
+function renderTables(){
+  const e=enriched();
+  document.getElementById("dashTable").innerHTML=tableHTML(e.slice(0,7));
+  const q=(document.getElementById("searchBox")?.value||"").toLowerCase();
+  const pf=document.getElementById("positionFilter")?.value||"All positions";
+  const rf=document.getElementById("ratingFilter")?.value||"All ratings";
+  const f=e.filter(p=>(p.name.toLowerCase().includes(q)||p.position.toLowerCase().includes(q))&&(pf==="All positions"||p.position===pf)&&(rf==="All ratings"||p.rec===rf));
+  document.getElementById("playerTable").innerHTML=tableHTML(f);
+}
+function renderFilters(){
+  const pos=["All positions",...Object.keys(benchmarkData).filter(x=>x!=="Average")], ratings=["All ratings","Buy / Accelerate","Hold / Monitor","Targeted Loan","Hold, Do Not Loan","Re-route / Sell"];
+  document.getElementById("positionFilter").innerHTML=pos.map(x=>`<option>${x}</option>`).join("");
+  document.getElementById("ratingFilter").innerHTML=ratings.map(x=>`<option>${x}</option>`).join("");
+}
+function renderMix(){
+  const e=enriched(), labels=["Buy / Accelerate","Hold / Monitor","Targeted Loan","Hold, Do Not Loan","Re-route / Sell"];
+  chart("mixChart","doughnut",{labels,datasets:[{data:labels.map(l=>e.filter(p=>p.rec===l).length),backgroundColor:["#22c55e","#3b82f6","#f59e0b","#a855f7","#ef4444"],borderColor:"#0b1b31"}]},{scales:{x:{display:false},y:{display:false}}});
+}
+function renderDetail(){
+  const p=selected(), b=getBenchmark(p.position), idx=relevantIndex(p), lq=objectiveLoanScore(p), rec=getRecommendation(p,idx,lq), bd=breakdown(p);
+  document.getElementById("detailName").textContent=p.name;
+  document.getElementById("detailFacts").innerHTML=[p.position,p.age,`${p.internal} internal mins available`,p.blocked?"Pathway blocked":"Pathway open",`${p.league} option`,`${p.projected} projected loan mins`].map(x=>`<span class="fact">${x}</span>`).join("");
+  document.getElementById("detailBadge").innerHTML=badge(rec);
+  document.getElementById("detailExplanation").textContent=explanation(p,idx,lq);
+  document.getElementById("detailRelevant").textContent=fmt(idx,2);
+  document.getElementById("detailLoan").textContent=Math.round(lq);
+  document.getElementById("loanBreakdown").innerHTML=`<table><thead><tr><th>Objective factor</th><th>Input</th><th>Score</th></tr></thead><tbody>
+    <tr><td>Projected minutes</td><td>${p.projected} mins</td><td>${bd["Projected minutes"]}/5</td></tr>
+    <tr><td>League quality</td><td>${p.league}</td><td>${bd["League quality"]}/5</td></tr>
+    <tr><td>Squad opportunity</td><td>${p.depth} same-position players; vacancy ${p.vacancy?"yes":"no"}</td><td>${fmt(bd["Squad opportunity"],1)}/5</td></tr>
+    <tr><td>Club loan reliability</td><td>${p.loanHist} historical avg loan mins</td><td>${bd["Club loan reliability"]}/5</td></tr>
+    <tr><td>Pathway value</td><td>${p.pathway}</td><td>${bd["Pathway value"]}/5</td></tr>
+  </tbody></table>`;
+  chart("minutesChart","bar",{labels:ages,datasets:[{label:"Player minutes",data:ages.map(a=>p.mins[a]||0),backgroundColor:"#3b82f6"},{label:"CL benchmark",data:ages.map(a=>b[a]),backgroundColor:"#06b6d4"}]});
+  chart("indexChart","line",{labels:ages,datasets:[{label:"Minutes index",data:ages.map(a=>ageIndex(p.mins[a]||0,b[a])),borderColor:"#f59e0b",backgroundColor:"rgba(245,158,11,.18)",tension:.35},{label:"On-track threshold",data:ages.map(()=>.8),borderColor:"#22c55e",borderDash:[5,5],pointRadius:0}]} );
+}
+function renderLoanModule(){
+  const p=selected();
+  document.getElementById("loanPlayerSelect").innerHTML=players.map(x=>`<option ${x.name===p.name?'selected':''}>${x.name}</option>`).join("");
+  document.getElementById("loanLeagueSelect").innerHTML=Object.keys(leagueScores).map(x=>`<option ${x===p.league?'selected':''}>${x}</option>`).join("");
+  document.getElementById("projectedMinutesInput").value=p.projected;
+  document.getElementById("depthInput").value=p.depth;
+  document.getElementById("vacancyInput").value=String(p.vacancy);
+  document.getElementById("loanReliabilityInput").value=p.loanHist;
+  document.getElementById("pathwayInput").innerHTML=Object.keys(pathwayScores).map(x=>`<option ${x===p.pathway?'selected':''}>${x}</option>`).join("");
+  document.getElementById("loanPlayerSelect").onchange=e=>{selectedPlayerName=e.target.value;renderAll()};
+  document.getElementById("applyLoanChanges").onclick=()=>{
+    const s=selected();
+    s.league=document.getElementById("loanLeagueSelect").value;
+    s.projected=Number(document.getElementById("projectedMinutesInput").value);
+    s.depth=Number(document.getElementById("depthInput").value);
+    s.vacancy=document.getElementById("vacancyInput").value==="true";
+    s.loanHist=Number(document.getElementById("loanReliabilityInput").value);
+    s.pathway=document.getElementById("pathwayInput").value;
+    renderAll();
+  };
+  renderLiveLoan();
+}
+function filterHTML(label, pass){return `<div class="logic-card"><b class="${pass?'positive':'negative'}">${pass?'✓':'✕'} ${label}</b><span class="small">${pass?'Pass':'Fail'}</span></div>`}
+function renderLiveLoan(){
+  const p=selected(), idx=relevantIndex(p), lq=objectiveLoanScore(p), rec=getRecommendation(p,idx,lq), hf=hardFilters(p,idx,lq);
+  document.getElementById("liveLoanScore").textContent=Math.round(lq);
+  document.getElementById("liveLoanBadge").innerHTML=badge(rec);
+  document.getElementById("liveLoanExplanation").textContent=explanation(p,idx,lq);
+  document.getElementById("liveHardFilters").innerHTML=`<div class="section-title"><h3>Hard Filter Check</h3></div><div class="grid two">
+    ${filterHTML("Minutes gap < 0.80",hf.minutesGap)}
+    ${filterHTML("Internal minutes < 600",hf.internalLimited)}
+    ${filterHTML("Loan score ≥ 70",hf.qualityThreshold)}
+    ${filterHTML("Projected minutes score ≥ 3",hf.projectedMinutes)}
+    ${filterHTML("Squad opportunity score ≥ 3",hf.squadOpportunity)}
+  </div>`;
+}
+function renderScenario(){
+  const p=selected();
+  document.getElementById("scenarioPlayerSelect").innerHTML=players.map(x=>`<option ${x.name===p.name?'selected':''}>${x.name}</option>`).join("");
+  document.getElementById("scenarioPlayerSelect").onchange=e=>{selectedPlayerName=e.target.value;renderAll()};
+  applyScenario("reset",false);
+}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function applyScenario(type){
+  const base=selected(); let s=clone(base), note="Reset to current state.";
+  if(type==="internal800"){s.mins[s.age]=(s.mins[s.age]||0)+800;s.internal+=800;note="Adds 800 internal minutes to the current age band."}
+  if(type==="leagueOne1500"){s.league="League One";s.projected=1500;s.depth=2;s.vacancy=true;s.loanHist=1500;s.pathway="Some successful step-up examples";note="Models a League One loan with 1,500 projected minutes and a clear vacancy."}
+  if(type==="champ400"){s.league="Championship";s.projected=400;s.depth=4;s.vacancy=false;s.loanHist=1100;s.pathway="Some successful step-up examples";note="Models a high-status Championship loan with low projected minutes and heavy squad competition."}
+  if(type==="champ1800"){s.league="Championship";s.projected=1800;s.depth=1;s.vacancy=true;s.loanHist=1600;s.pathway="Multiple recent step-ups / meaningful fees";note="Models a high-quality Championship loan with strong minutes and vacancy."}
+  if(type==="lowQuality2000"){s.league="Lower domestic league";s.projected=2000;s.depth=1;s.vacancy=true;s.loanHist=1800;s.pathway="Poor or unclear value pathway";note="Models high minutes in a lower-quality destination."}
+  document.getElementById("scenarioCurrentBadge").innerHTML=badge(getRecommendation(base));
+  document.getElementById("scenarioNewBadge").innerHTML=badge(getRecommendation(s));
+  document.getElementById("scenarioText").innerHTML=`<b>${note}</b><br/><br/><b>Current:</b> ${explanation(base)}<br/><br/><b>Scenario:</b> ${explanation(s)}`;
+  chart("scenarioChart","bar",{labels:["Current index","Scenario index","Current loan score","Scenario loan score"],datasets:[{label:"Comparable score",data:[relevantIndex(base),relevantIndex(s),objectiveLoanScore(base)/100,objectiveLoanScore(s)/100],backgroundColor:["#3b82f6","#06b6d4","#f59e0b","#22c55e"]}]},{plugins:{legend:{display:false}}});
+}
+function renderBench(){
+  const sel=document.getElementById("benchPosition");
+  const current=sel.value||"Centre-Forward";
+  sel.innerHTML=Object.keys(benchmarkData).map(x=>`<option ${x===current?'selected':''}>${x}</option>`).join("");
+  sel.onchange=renderBenchChart;
+  renderBenchChart();
+}
+function renderBenchChart(){
+  const pos=document.getElementById("benchPosition").value||"Centre-Forward", b=getBenchmark(pos);
+  document.getElementById("benchTable").innerHTML=`<table><thead><tr><th>Age band</th><th>Benchmark minutes</th></tr></thead><tbody>${ages.map(a=>`<tr><td>${a}</td><td>${fmt(b[a],1)}</td></tr>`).join("")}</tbody></table>`;
+  chart("benchChart","line",{labels:ages,datasets:[{label:pos,data:ages.map(a=>b[a]),borderColor:"#3b82f6",backgroundColor:"rgba(59,130,246,.18)",fill:true,tension:.35}]});
+}
+function selectPlayer(name,go=false){selectedPlayerName=name;renderAll();if(go)showView("detail")}
+function renderAll(){renderSummary();renderTables();renderMix();renderDetail();renderLoanModule();renderScenario();renderBench()}
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+  const meta={
+    dashboard:["Dashboard","An objective Buy / Hold / Sell-style pathway model using Champions League minutes benchmarks and measurable loan-quality proxies."],
+    players:["Player Ratings","Search the player portfolio and inspect recommendation logic."],
+    detail:["Player Detail","View benchmark gap, objective loan score, hard filters, and recommendation explanation."],
+    loan:["Objective Loan Score","Adjust measurable loan inputs and see how the decision changes."],
+    scenario:["Scenario Planner","Stress-test internal minutes and loan-destination scenarios."],
+    benchmarks:["Benchmark Explorer","Explore embedded Champions League-level minutes benchmarks by position and age."],
+    method:["Methodology","The revised model removes subjective scoring from the main loan-quality calculation."]
+  };
+  document.getElementById("pageTitle").textContent=meta[id][0];
+  document.getElementById("pageLead").textContent=meta[id][1];
+  setTimeout(renderAll,35);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+document.addEventListener("click",e=>{if(e.target.matches(".btn[data-scenario]"))applyScenario(e.target.dataset.scenario)});
+renderFilters();
+document.getElementById("searchBox").oninput=renderTables;
+document.getElementById("positionFilter").onchange=renderTables;
+document.getElementById("ratingFilter").onchange=renderTables;
+renderAll();
+</script>
+</body>
+</html>
